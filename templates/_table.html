@@ -1,0 +1,59 @@
+{% from "_ui.html" import who, shortlist_button with context %}
+{% set current = request.args.get('sort', 'ppg') %}
+
+{% macro th(key, label, left=False) %}
+  <th class="{{ 'l' if left }} {{ 'sorted' if current == key }}"><a href="{{ sort_url(key) }}">{{ label }}{% if current == key %} {{ '▲' if request.args.get('dir') == 'asc' else '▼' }}{% endif %}</a></th>
+{% endmacro %}
+
+{% macro cell(key, text, w=None) %}
+  <td class="num {{ 'sorted' if current == key }} {{ 'bar' if w is not none }}"{% if w is not none %} style="--w:{{ w }}%"{% endif %}>{{ text }}</td>
+{% endmacro %}
+
+{% macro stats_table(rows, view='avg', mx={}) %}
+<div class="table-wrap">
+<table>
+  <thead><tr>
+    {{ th('name', 'Player', True) }}{{ th('games', 'GP') }}
+    {% if view == 'totals' %}
+      {{ th('min_total', 'MIN') }}{{ th('pts_total', 'PTS') }}{{ th('reb_total', 'REB') }}{{ th('ast_total', 'AST') }}
+      {{ th('stl_total', 'STL') }}{{ th('blk_total', 'BLK') }}{{ th('to_total', 'TO') }}
+      {{ th('a2', '2P made/att') }}{{ th('a3', '3P made/att') }}{{ th('aft', 'FT made/att') }}
+    {% else %}
+      {{ th('mpg', 'MPG') }}{{ th('ppg', 'PPG') }}{{ th('rpg', 'RPG') }}{{ th('apg', 'APG') }}
+      {{ th('pct_2p', '2P%') }}{{ th('pct_3p', '3P%') }}{{ th('pct_ft', 'FT%') }}
+    {% endif %}
+    <th></th>
+  </tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      <td class="l">{{ who(r, 'md') }}</td>{{ cell('games', r.games|num(0)) }}
+      {% if view == 'totals' %}
+        {{ cell('min_total', r.min_total|num(0)) }}{{ cell('pts_total', r.pts_total|num(0)) }}{{ cell('reb_total', r.reb_total|num(0)) }}{{ cell('ast_total', r.ast_total|num(0)) }}
+        {{ cell('stl_total', r.stl_total|num(0)) }}{{ cell('blk_total', r.blk_total|num(0)) }}{{ cell('to_total', r.to_total|num(0)) }}
+        {{ cell('a2', r.m2|ma(r.a2)) }}{{ cell('a3', r.m3|ma(r.a3)) }}{{ cell('aft', r.mft|ma(r.aft)) }}
+      {% else %}
+        {{ cell('mpg', r.mpg|num, r.mpg|bar(mx.mpg)) }}{{ cell('ppg', r.ppg|num, r.ppg|bar(mx.ppg)) }}
+        {{ cell('rpg', r.rpg|num, r.rpg|bar(mx.rpg)) }}{{ cell('apg', r.apg|num, r.apg|bar(mx.apg)) }}
+        {{ cell('pct_2p', r.pct_2p|pct) }}{{ cell('pct_3p', r.pct_3p|pct) }}{{ cell('pct_ft', r.pct_ft|pct) }}
+      {% endif %}
+      <td>{{ shortlist_button(r) }}</td>
+    </tr>
+  {% else %}
+    <tr><td colspan="13" class="l muted">No players match these filters.</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+</div>
+<p class="muted">A dash (–) means the source has no value, which is not the same as zero. GP = games played.
+{% if view == 'totals' %}Season totals; made/att = shots made out of attempted, as published by FEB.{% else %}Per-game averages and shooting percentages as published by FEB.{% endif %}</p>
+{% endmacro %}
+
+{% macro view_toggle() %}
+  <label>Show
+    <select name="view" onchange="this.form.submit()">
+      <option value="avg" {{ 'selected' if request.args.get('view','avg') == 'avg' }}>Per-game averages</option>
+      <option value="totals" {{ 'selected' if request.args.get('view') == 'totals' }}>Season totals</option>
+    </select>
+  </label>
+{% endmacro %}

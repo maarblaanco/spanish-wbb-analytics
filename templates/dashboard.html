@@ -1,0 +1,56 @@
+{% extends "base.html" %}
+{% from "_ui.html" import who, avatar, plot with context %}
+{% block content %}
+<h2>Dashboard</h2>
+<p class="lede">{{ data.phase }}, cumulative ranking from the FEB website. Leaders are players with at least {{ data.min_games }} games played.</p>
+<dl class="facts">
+  <div><dd>{{ data.n_players }}</dd><dt>players</dt></div>
+  <div><dd>{{ data.n_teams }}</dd><dt>teams</dt></div>
+  {% for key, label in categories %}
+  <div><dd>{{ data.league_avg[key]|num(1) }}</dd><dt>league average, {{ label|lower }}</dt></div>
+  {% endfor %}
+</dl>
+
+<div class="grid three">
+{% for key, label in categories %}
+  {% set rows = data.top[key] %}
+  <section class="card board">
+    <h3>{{ label }}</h3>
+    {% if rows %}
+    {% set lead = rows[0] %}
+    <div class="leader">
+      {{ avatar(lead, 'lg') }}
+      <div><div class="name"><a href="{{ url_for('main.player_profile', player_id=lead.player_id) }}">{{ lead.name }}</a></div>
+        <div class="muted">{{ lead.team }}</div></div>
+      <div class="value">{{ lead[key]|num(1) }}<small>{{ lead.games|num(0) }} games</small></div>
+    </div>
+    <ol class="rows" start="2">
+      {% for r in rows[1:] %}
+      <li style="--w:{{ r[key]|bar(lead[key]) }}%">
+        <span class="rk">{{ loop.index + 1 }}</span>{{ avatar(r, 'sm') }}
+        <span class="who"><span><a href="{{ url_for('main.player_profile', player_id=r.player_id) }}">{{ r.name }}</a><small>{{ r.team }}</small></span></span>
+        <span class="v">{{ r[key]|num(1) }}</span>
+      </li>
+      {% endfor %}
+    </ol>
+    {% else %}<p class="muted">Nobody has {{ data.min_games }} games with this statistic yet.</p>{% endif %}
+  </section>
+{% endfor %}
+</div>
+
+<form class="filters card" method="get">
+  <label>Minimum games for the leaderboards and charts <input type="number" name="min_games" min="0" value="{{ data.min_games }}"></label>
+  <button>Update</button>
+</form>
+
+<div class="grid">
+  {{ plot('scatter', figs.scatter) }}
+  {{ plot('three', figs.three) }}
+  {{ plot('hist', figs.hist) }}
+</div>
+<p class="muted">Charts include players with at least {{ data.min_games }} games. In the 3-point chart, players on the left have few attempts, so their percentage is less reliable.</p>
+<p class="muted">League averages divide the sum of all totals by the sum of all games, skipping players with missing values. They are computed from the ranking tables, not official league figures.</p>
+{% endblock %}
+{% block scripts %}
+<script src="{{ url_for('main.plotly_js') }}"></script><script src="{{ url_for('static', filename='app.js') }}"></script>
+{% endblock %}

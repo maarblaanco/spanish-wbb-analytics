@@ -1,0 +1,27 @@
+{% extends "base.html" %}
+{% from "_ui.html" import who with context %}
+{% block content %}
+<h2>Scouting Shortlist</h2>
+<p class="lede">Players you saved to follow up on. They are stored in the local database, so they are still here after restarting the app.</p>
+{% if rows %}
+<div class="pcards">
+  {% for r in rows %}
+  <article class="pcard">
+    {{ who(r, 'md') }}
+    <div class="mini"><div><b>{{ r.ppg|num }}</b><span>PPG</span></div><div><b>{{ r.rpg|num }}</b><span>RPG</span></div>
+      <div><b>{{ r.apg|num }}</b><span>APG</span></div><div><b>{{ r.mpg|num }}</b><span>MPG</span></div></div>
+    <div class="muted">{{ r.games|num(0) }} games · 3P {{ r.pct_3p|pct }}{% if r.a3 is not none %} on {{ r.a3|int }} attempts{% endif %}</div>
+    <form class="note" method="post" action="{{ url_for('main.shortlist_note') }}">
+      <input type="hidden" name="player_id" value="{{ r.player_id }}">
+      <input type="text" name="note" value="{{ r.note or '' }}" placeholder="Add a note" aria-label="Note for {{ r.name }}">
+      <button class="small secondary">Save note</button></form>
+    <form method="post" action="{{ url_for('main.shortlist_remove') }}"><input type="hidden" name="player_id" value="{{ r.player_id }}">
+      <button class="small secondary">Remove from shortlist</button></form>
+  </article>
+  {% endfor %}
+</div>
+{% else %}
+<div class="card empty"><h3>Your shortlist is empty</h3>
+  <p class="muted">Use “Add to shortlist” in the <a href="{{ url_for('main.players') }}">Player Database</a>, <a href="{{ url_for('main.scouting') }}">Scouting Search</a>, a player profile or the comparison page.</p></div>
+{% endif %}
+{% endblock %}

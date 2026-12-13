@@ -1,0 +1,23 @@
+{% macro avatar(r, size='md') -%}
+<span class="avatar {{ size }}" style="--h:{{ (r.team_id or 0)|hue }}"><b>{{ (r.official_name or r.name)|initials }}</b>
+{%- if photo_url and r.player_id %}<img src="{{ photo_url(r.player_id) }}" alt="" loading="lazy" onerror="this.remove()">{% endif %}</span>
+{%- endmacro %}
+
+{% macro who(r, size='md', link=True) -%}
+<span class="who">{{ avatar(r, size) }}<span>
+  {%- if link and r.player_id %}<a href="{{ url_for('main.player_profile', player_id=r.player_id) }}">{{ r.name }}</a>{% else %}<b>{{ r.name }}</b>{% endif -%}
+  <small>{{ r.team }}</small></span></span>
+{%- endmacro %}
+
+{% macro shortlist_button(r, named=False) -%}
+<form method="post" action="{{ url_for('main.shortlist_remove' if r.player_id in shortlisted else 'main.shortlist_add') }}" style="display:inline">
+  <input type="hidden" name="player_id" value="{{ r.player_id }}">
+  <input type="hidden" name="next" value="{{ request.full_path.rstrip('?') }}">
+  <button class="small {{ 'secondary' if r.player_id in shortlisted else 'add' }}">{{ ('Remove ' + r.name + ' from shortlist') if named and r.player_id in shortlisted else ('Add ' + r.name + ' to shortlist') if named else 'Remove from shortlist' if r.player_id in shortlisted else 'Add to shortlist' }}</button>
+</form>
+{%- endmacro %}
+
+{% macro plot(id, fig) -%}
+<div class="card"><div id="plot-{{ id }}"></div>
+<script type="application/json" class="plot-data" data-target="plot-{{ id }}">{{ fig|tojson }}</script></div>
+{%- endmacro %}

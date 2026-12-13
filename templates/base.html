@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}Spanish Women's Basketball Analytics{% endblock %}</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@500;600;700&family=Barlow:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+</head>
+<body>
+<header class="top">
+  <svg class="court" viewBox="0 0 400 160" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="2.5">
+    <rect x="150" y="0" width="100" height="100"/><path d="M150 100 A50 50 0 0 0 250 100"/>
+    <path d="M40 0 V40 A190 190 0 0 0 360 40 V0"/><path d="M180 10 H220"/><circle cx="200" cy="22" r="8"/></g></svg>
+  <div class="top-inner">
+    <h1 class="brand">Spanish Women's Basketball Analytics<small>Scouting tool for Liga Femenina Endesa</small></h1>
+    {% if current_season %}<span class="season">Season {{ current_season }}</span>{% endif %}
+  </div>
+</header>
+<nav><div class="in">
+  {% for endpoint, label in [('main.dashboard','Dashboard'),('main.players','Player Database'),('main.scouting','Scouting Search'),('main.compare_page','Player Comparison'),('main.shortlist_page','Shortlist')] %}
+    <a href="{{ url_for(endpoint) }}" class="{{ 'active' if request.endpoint == endpoint }}">{{ label }}{% if endpoint == 'main.shortlist_page' and shortlisted %}<span class="count">{{ shortlisted|length }}</span>{% endif %}</a>
+  {% endfor %}
+</div></nav>
+<main>
+  {% for m in get_flashed_messages() %}<div class="flash" role="status">{{ m }}</div>{% endfor %}
+  {% if not current_season %}
+  <div class="card empty">
+    <h2>No data loaded</h2>
+    <p class="lede" style="margin:0 auto">The database is empty, and this app never fills it with placeholder statistics.</p>
+    <ol>
+      <li>Put the FEB ranking CSVs in <code>data/raw/</code></li>
+      <li>Run <code>python -m etl.run --raw data/raw</code></li>
+      <li>Reload this page</li>
+    </ol>
+    <p class="muted">Details: README, “Getting the data”.</p>
+  </div>
+  {% else %}{% block content %}{% endblock %}{% endif %}
+</main>
+{% block scripts %}{% endblock %}
+</body>
+</html>

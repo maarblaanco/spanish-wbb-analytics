@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% from "_table.html" import stats_table, view_toggle with context %}
+{% block content %}
+<h2>Scouting Search</h2>
+<p class="lede">Combine filters to build a shortlist of players worth watching. A filter means “at least this much”, and players with no published value for it are left out.</p>
+<div class="chips" aria-label="Quick searches">
+  <a href="{{ url_for('main.scouting', go=1, min_ppg=10) }}">10+ points</a>
+  <a href="{{ url_for('main.scouting', go=1, min_rpg=5) }}">5+ rebounds</a>
+  <a href="{{ url_for('main.scouting', go=1, min_apg=3) }}">3+ assists</a>
+  <a href="{{ url_for('main.scouting', go=1, min_pct_3p=35, min_att_3p=20) }}">3P% of 35+ on 20+ attempts</a>
+  <a href="{{ url_for('main.scouting', go=1, min_ppg=10, min_rpg=5) }}">10+ points and 5+ rebounds</a>
+</div>
+<form class="card" method="get">
+  <input type="hidden" name="go" value="1">
+  <fieldset><legend>Who</legend>
+    <label>Name <input type="text" name="q" value="{{ request.args.get('q','') }}"></label>
+    <label>Team
+      <select name="team"><option value="">Any team</option>
+      {% for t in teams %}<option value="{{ t.id }}" {{ 'selected' if request.args.get('team') == t.id|string }}>{{ t.name }}</option>{% endfor %}
+      </select></label>
+    {% for name, label, step in [('min_games','Games played','1'),('min_mpg','Minutes per game','0.1')] %}
+    <label>{{ label }} <input type="number" step="{{ step }}" min="0" name="{{ name }}" value="{{ request.args.get(name,'') }}" placeholder="min"></label>
+    {% endfor %}
+  </fieldset>
+  <fieldset><legend>Production per game</legend>
+    {% for name, label in [('min_ppg','Points'),('min_rpg','Rebounds'),('min_apg','Assists'),('min_spg','Steals')] %}
+    <label>{{ label }} <input type="number" step="0.1" min="0" name="{{ name }}" value="{{ request.args.get(name,'') }}" placeholder="min"></label>
+    {% endfor %}
+  </fieldset>
+  <fieldset><legend>Shooting</legend>
+    {% for name, label, step in [('min_pct_2p','2-point %','0.1'),('min_pct_3p','3-point %','0.1'),('min_pct_ft','Free-throw %','0.1'),('min_att_2p','2-pt attempts','1'),('min_att_3p','3-pt attempts','1'),('min_att_ft','FT attempts','1')] %}
+    <label>{{ label }} <input type="number" step="{{ step }}" min="0" name="{{ name }}" value="{{ request.args.get(name,'') }}" placeholder="min"></label>
+    {% endfor %}
+  </fieldset>
+  <fieldset style="margin-top:1rem">{{ view_toggle() }}<button>Search players</button><a href="{{ url_for('main.scouting') }}">Clear filters</a></fieldset>
+</form>
+{% if searched %}
+<div class="card"><p class="muted" style="margin-top:0">{{ rows|length }} player lines match every filter.</p>
+{{ stats_table(rows, view, mx) }}</div>
+{% endif %}
+{% endblock %}

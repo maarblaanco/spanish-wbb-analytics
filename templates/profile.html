@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% from "_ui.html" import avatar, shortlist_button, plot with context %}
+{% block title %}{{ p.player.display_name }} · Spanish Women's Basketball Analytics{% endblock %}
+{% block content %}
+{% set first = p.lines[0] %}
+<div class="card hero">
+  {{ avatar(first, 'xl') }}
+  <div>
+    <h2>{{ p.player.display_name }}</h2>
+    <div class="muted">{{ p.player.official_name }} · FEB id {{ p.player.id }}</div>
+    <div style="margin-top:.4rem">{% for l in p.lines %}<span class="chip" style="--h:{{ l.team_id|hue }}">{{ l.team }}</span> {% endfor %}</div>
+  </div>
+  <div class="actions">{{ shortlist_button(first) }}</div>
+</div>
+
+{% for l in p.lines %}
+<section class="card">
+  <h3>{{ l.team }}: {{ l.games|num(0) }} games played</h3>
+  <div class="tiles">
+    {% for key, label in p.ranked %}{% if l[key] is not none %}
+    <div class="tile"><div class="big">{{ l[key]|num(1) }}</div><div class="lbl">{{ label }} per game</div>
+      {% if l.ranks[key] %}<span class="rank">#{{ l.ranks[key].rank }} of {{ l.ranks[key].of }}</span>{% endif %}</div>
+    {% endif %}{% endfor %}
+  </div>
+  {% if not l.ranks.ppg %}<p class="muted">Ranks are only shown for players with at least {{ p.min_games }} games.</p>{% endif %}
+
+  <h3 style="margin-top:1.4rem">Shooting</h3>
+  <div class="shoot">
+    {% for label, pct, made, att in [('2-point', l.pct_2p, l.m2, l.a2), ('3-point', l.pct_3p, l.m3, l.a3), ('Free throws', l.pct_ft, l.mft, l.aft)] %}
+    <div class="tile">
+      <div class="big">{{ pct|pct }}</div><div class="lbl">{{ label }}</div>
+      <div class="meter"><i style="--w:{{ (pct or 0) }}%"></i></div>
+      <div class="muted">{% if made is not none %}{{ made|int }} made of {{ att|int }} attempts{% else %}Attempts not available{% endif %}</div>
+    </div>
+    {% endfor %}
+  </div>
+
+  <h3 style="margin-top:1.4rem">Season totals</h3>
+  <div class="table-wrap"><table><thead><tr><th>Minutes</th><th>Points</th><th>Rebounds</th><th>Assists</th><th>Steals</th><th>Blocks</th><th>Turnovers</th></tr></thead>
+  <tbody><tr>{% for k in ['min_total','pts_total','reb_total','ast_total','stl_total','blk_total','to_total'] %}<td class="num">{{ l[k]|num(0) }}</td>{% endfor %}</tr></tbody></table></div>
+</section>
+{% endfor %}
+<p class="muted">{{ p.season }}. Ranks compare against players with at least {{ p.min_games }} games; a dash means FEB doesn't publish that value for this player.</p>
+{% endblock %}

@@ -1,0 +1,49 @@
+{% extends "base.html" %}
+{% from "_ui.html" import avatar, plot, shortlist_button with context %}
+{% block content %}
+<h2>Player Comparison</h2>
+<p class="lede">Pick two players from the same season to see their numbers side by side.</p>
+<form class="filters card" method="get">
+  {% for field, val in [('a', a), ('b', b)] %}
+  <label>Player {{ field|upper }}
+    <select name="{{ field }}"><option value="">Choose a player</option>
+    {% for o in options %}<option value="{{ o.stats_id }}" {{ 'selected' if val == o.stats_id|string }}>{{ o.name }} ({{ o.team }})</option>{% endfor %}
+    </select></label>
+  {% endfor %}
+  <button>Compare</button>
+</form>
+{% if error %}<div class="notice">{{ error }}</div>{% endif %}
+{% if comp %}
+<div class="versus">
+  {% for side, cls in [(comp.a, 'a'), (comp.b, 'b')] %}
+  {% if loop.index == 2 %}<div class="vs">vs</div>{% endif %}
+  <div class="side {{ cls }} card" style="margin:0">{{ avatar(side, 'lg') }}
+    <div><div class="nm"><a href="{{ url_for('main.player_profile', player_id=side.player_id) }}">{{ side.name }}</a></div>
+      <div class="muted">{{ side.team }}</div></div></div>
+  {% endfor %}
+</div>
+{% for w in comp.warnings %}<div class="notice">{{ w }}</div>{% endfor %}
+<div class="card table-wrap"><table class="cmp">
+  <thead><tr><th class="l">Statistic</th><th>{{ comp.a.name }}</th><th></th><th>{{ comp.b.name }}</th><th>Difference (A − B)</th></tr></thead>
+  <tbody>
+  {% for r in comp.rows %}
+    {% set pctrow = r.key.startswith('pct') %}
+    {% set both = r.a is not none and r.b is not none %}
+    <tr><td class="l">{{ r.label }}</td>
+      <td class="v {{ 'win' if both and r.a > r.b }}">{{ (r.a|pct) if pctrow else r.a|num(r.decimals) }}</td>
+      <td>{% if both and (r.a + r.b) > 0 %}<div class="split"><i class="a" style="width:{{ (100 * r.a / (r.a + r.b))|round }}%"></i><i class="gap"></i><i class="b" style="width:{{ (100 * r.b / (r.a + r.b))|round }}%"></i></div>{% endif %}</td>
+      <td class="v b {{ 'win' if both and r.b > r.a }}">{{ (r.b|pct) if pctrow else r.b|num(r.decimals) }}</td>
+      <td class="num">{{ '–' if r.diff is none else '%+.*f'|format(r.decimals, r.diff) }}</td></tr>
+  {% endfor %}
+  </tbody></table>
+  <p class="muted">Both lines are from {{ comp.season }}, {{ comp.phase }}. Bars show each player's share of the two values; the bolder number is the higher one, which doesn't say who is the better player.</p>
+</div>
+<div class="grid">{{ plot('volume', figs.volume) }}{{ plot('shooting', figs.shooting) }}</div>
+<div class="card" style="display:flex;gap:.6rem;flex-wrap:wrap">
+  {% for side in [comp.a, comp.b] %}{{ shortlist_button(side, True) }}{% endfor %}
+</div>
+{% endif %}
+{% endblock %}
+{% block scripts %}{% if comp %}
+<script src="{{ url_for('main.plotly_js') }}"></script><script src="{{ url_for('static', filename='app.js') }}"></script>
+{% endif %}{% endblock %}

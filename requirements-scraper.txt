@@ -1,0 +1,3 @@
+# Only needed to run the (untested-against-live-site) scraper.
+requests>=2.31
+beautifulsoup4>=4.12

@@ -1,0 +1,8 @@
+season,phase,category,player_id,player_name,team_id,team_name,total,games,average
+TEST-FIXTURE,Test Phase,assists,9001,"ALPHA, ANNA",1001,TEAM ALPHA,30,10,"3,0"
+TEST-FIXTURE,Test Phase,assists,9002,"BETA, BEA",1002,TEAM BETA,20,10,"2,0"
+TEST-FIXTURE,Test Phase,assists,9003,"GAMMA, GINA",1003,TEAM GAMMA,60,6,"10,0"
+TEST-FIXTURE,Test Phase,assists,9004,"SMITH, SAM",1001,TEAM ALPHA,16,8,"2,0"
+TEST-FIXTURE,Test Phase,assists,9005,"SMITH, SAM",1002,TEAM BETA,40,8,"5,0"
+TEST-FIXTURE,Test Phase,assists,9006,"MOVER, MIA",1001,TEAM ALPHA,12,4,"3,0"
+TEST-FIXTURE,Test Phase,assists,9006,"MOVER, MIA",1003,TEAM GAMMA,15,5,"3,0"
